@@ -22,3 +22,5 @@ as the record of *why*.
 
 - [`lag-aware/`](lag-aware/) — Redis Enterprise lag-aware availability checks, and whether they
   belong in the geo-redundant failover health checks.
+- [`otel/`](otel/) — OpenTelemetry: what the ecosystem does today, and the plan for in-box
+  traces and metrics.
