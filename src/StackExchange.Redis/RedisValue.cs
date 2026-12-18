@@ -1699,7 +1699,7 @@ namespace StackExchange.Redis
             return this;
 
             // Special doubles deliberately remain text, so only finite numeric prefixes matter.
-            static bool CouldStartNumber(char c) => c is >= '0' and <= '9' or '+' or '-' or '.';
+            static bool CouldStartNumber(char c) => c is (>= '0' and <= '9') or '+' or '-' or '.';
 
             static bool CouldBeNumberCharacter(char c) => CouldStartNumber(c) || c is 'e' or 'E';
 
