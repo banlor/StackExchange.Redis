@@ -77,22 +77,13 @@ db.KeyDelete("abc");
 var value = (int?)db.StringGet("abc"); // behaves as you would expect
 ```
 
-### Value comparison and numeric conversions
+### Comparing values
 
-Default `RedisValue` comparison and hashing recognize numeric text using the same
-byte parser for strings, byte arrays, memory and segmented sequences. For example,
-`"5."`, `"+5"` and `"1e2"` compare equal to `"5"`, `"5"` and `"100"`, respectively.
-Text such as `"1,000"`, `"(5)"` and `" 5 "` remains text: it equals its own UTF-8 bytes,
-not the numbers `1000`, `-5` or `5`. This corrects earlier storage-dependent comparison
-results and changes the hash codes of the affected string values. Hash codes must
-not be persisted between processes.
-
-Explicit numeric conversions retain their existing behavior; string conversions may
-accept forms that comparison does not treat as numbers. Special text such as `"nan"`
-and `"inf"` remains case-sensitive text for comparison. Default comparison still uses
-decoded text semantics for nonnumeric bytes, including malformed UTF-8. Use
-`RedisValue.EqualityComparer.Binary` when equality must follow the encoded bytes
-instead; that opt-in comparer is unchanged.
+`RedisValue` equality, hashing and ordering treat numeric text as a number, however the value is
+stored, so `"5."`, `"+5"` and `"1e2"` equal `5`, `5` and `100`. Text such as `"1,000"`, `"(5)"`
+or `" 5 "` is not numeric, and compares as text. Explicit conversions such as `(long)value` are
+more lenient, and do accept those forms. To compare the raw bytes instead, use
+`RedisValue.EqualityComparer.Binary`.
 
 Hashes
 ---
