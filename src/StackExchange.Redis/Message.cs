@@ -801,6 +801,13 @@ namespace StackExchange.Redis
             resultProcessor?.ConnectionFail(this, failure, innerException, annotation, muxer);
         }
 
+        /// <summary>
+        /// Create the exception for an error reply to this message; a transaction overrides this to attach the
+        /// reason for an <c>EXECABORT</c>.
+        /// </summary>
+        internal virtual RedisServerException CreateServerException(RedisErrorKind kind, string errorMessage)
+            => new(kind, Flags, errorMessage);
+
         internal virtual void SetExceptionAndComplete(Exception exception, PhysicalConnection? connection)
         {
             resultBox?.SetException(exception);
@@ -886,6 +893,13 @@ namespace StackExchange.Redis
                 Environment
                     .TickCount; // note this might be reset if we resend a message, cluster-moved etc; I'm OK with that
         }
+
+        /// <summary>
+        /// Sub-commands of an <see cref="IMultiMessage"/> are written inside the lock without passing through
+        /// <see cref="SetEnqueued"/>; they take the parent's write time, so that they share its timeout budget
+        /// (including any time it spent in the backlog) rather than looking overdue by the process uptime.
+        /// </summary>
+        internal void InheritWriteTime(Message parent) => _writeTickCount = parent._writeTickCount;
 
         private int _writeTickCount;
 
